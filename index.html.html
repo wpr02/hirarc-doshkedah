@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borang HIRAC Jeneral - JKKP Kedah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    
+    <style>
+        body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; }
+        .table-input { 
+            width: 100%; 
+            background: transparent; 
+            border: none; 
+            outline: none; 
+            resize: vertical;
+            min-height: 40px;
+            font-size: 0.875rem;
+        }
+        .table-input:focus { background-color: #f8fafc; border-bottom: 1px solid #3b82f6; }
+        th, td { border: 1px solid #cbd5e1; padding: 0.5rem; vertical-align: top; }
+        th { background-color: #1e293b; color: white; font-weight: 600; text-align: center; font-size: 0.7rem; text-transform: uppercase;}
+        
+        .rmn-low { background-color: #dcfce7 !important; color: #166534; font-weight: bold; text-align: center; }
+        .rmn-medium { background-color: #fef9c3 !important; color: #854d0e; font-weight: bold; text-align: center; }
+        .rmn-high { background-color: #fee2e2 !important; color: #991b1b; font-weight: bold; text-align: center; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { padding: 0; background: white; }
+            .container { max-width: 100%; width: 100%; border: none; box-shadow: none; margin:0; padding:0;}
+            .overflow-x-auto { overflow: visible !important; }
+            th { background-color: #334155 !important; color: white !important; -webkit-print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 p-4 sm:p-8">
+
+<div id="hirac-content" class="container mx-auto max-w-full bg-white shadow-xl rounded-xl border border-slate-300 p-8">
+    
+    <div class="text-center border-b-2 border-slate-800 pb-6 mb-8">
+        <h2 class="text-xl font-extrabold tracking-widest text-slate-800 uppercase">Jabatan Keselamatan dan Kesihatan Pekerjaan Kedah</h2>
+        <h1 class="text-3xl font-black text-blue-900 mt-2 uppercase">Borang Pentaksiran Risiko (HIRAC)</h1>
+        <p class="text-sm text-slate-500 mt-1 italic">Hazard Identification, Risk Assessment and Risk Control</p>
+    </div>
+
+    <div class="flex flex-wrap justify-end items-center mb-6 no-print gap-3">
+        <button onclick="clearForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-lg font-bold text-sm transition shadow-sm">
+            Reset Borang
+        </button>
+        <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-bold text-sm transition shadow-md flex items-center gap-2">
+            Cetak / PDF
+        </button>
+        <button onclick="sendEmail()" id="btn-email" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-bold text-sm transition shadow-md flex items-center gap-2">
+            Hantar ke Emel
+        </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10 text-sm">
+        <div class="space-y-3">
+            <div class="flex flex-col"><label class="font-bold text-slate-600">SYARIKAT / ORGANISASI:</label> <input type="text" id="company" class="border-b-2 border-slate-200 py-1 focus:border-blue-500 outline-none" placeholder="Nama Syarikat"></div>
+            <div class="flex flex-col"><label class="font-bold text-slate-600">LOKASI / PREMIS:</label> <input type="text" id="location" class="border-b-2 border-slate-200 py-1 focus:border-blue-500 outline-none" placeholder="Zon / Tingkat / Cawangan"></div>
+            <div class="flex flex-col"><label class="font-bold text-slate-600">PROSES KERJA:</label> <input type="text" id="process" class="border-b-2 border-slate-200 py-1 focus:border-blue-500 outline-none" placeholder="Contoh: Penyelenggaraan Mesin"></div>
+        </div>
+
+        <div class="space-y-3" id="teamMembersContainer">
+            <div class="font-bold text-slate-600 flex justify-between">
+                PASUKAN PENTAKSIR:
+                <button onclick="addTeamMember()" class="no-print text-blue-600 text-xs hover:underline">+ Tambah Ahli</button>
+            </div>
+            <input type="text" class="border-b border-slate-200 w-full py-1" placeholder="Ketua Pasukan">
+            <input type="text" class="border-b border-slate-200 w-full py-1" placeholder="Ahli 1">
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-3">
+            <div class="flex flex-col"><label class="font-bold text-slate-600">NO. RUJUKAN:</label> <input type="text" id="ref_no" class="bg-transparent border-b border-slate-300 font-mono text-blue-800" value="HIRAC/JKKP-KDH/2026/"></div>
+            <div class="flex flex-col"><label class="font-bold text-slate-600">TARIKH PENTAKSIRAN:</label> <input type="date" id="date" class="bg-transparent border-b border-slate-300 py-1"></div>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto rounded-lg border border-slate-300 shadow-inner">
+        <table class="w-full text-left border-collapse min-w-[1300px]" id="hiracTable">
+            <thead>
+                <tr>
+                    <th rowspan="2" class="w-12">No.</th>
+                    <th colspan="3">1. Pengenalpastian Hazard</th>
+                    <th colspan="3">2. Penilaian Risiko (L x S)</th>
+                    <th colspan="1">3. Kawalan Risiko</th>
+                    <th colspan="2">Status & Tindakan</th>
+                </tr>
+                <tr>
+                    <th class="w-48">Aktiviti Kerja</th>
+                    <th class="w-48">Hazard</th>
+                    <th class="w-32">Kategori</th>
+                    <th class="w-16">L</th>
+                    <th class="w-16">S</th>
+                    <th class="w-20">RMN</th>
+                    <th class="w-64">Kawalan Tambahan Disyorkan</th>
+                    <th class="w-32">PIC (Nama/Jawatan)</th>
+                    <th class="w-32">Tarikh Siap</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr class="main-row hover:bg-slate-50 transition-colors">
+                    <td class="text-center font-bold row-num py-4">1</td>
+                    <td><textarea class="table-input" placeholder="Masukkan aktiviti..."></textarea></td>
+                    <td><textarea class="table-input" placeholder="Apa hazardnya?"></textarea></td>
+                    <td>
+                        <select class="table-input text-xs font-semibold">
+                            <option>Fizikal</option>
+                            <option>Kimia</option>
+                            <option>Biologikal</option>
+                            <option>Ergonomik</option>
+                            <option>Psikososial</option>
+                            <option>Mekanikal</option>
+                            <option>Elektrikal</option>
+                        </select>
+                    </td>
+                    <td>
+                        <select class="table-input text-center pre-l font-bold" onchange="calcRow(this)">
+                            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+                        </select>
+                    </td>
+                    <td>
+                        <select class="table-input text-center pre-s font-bold" onchange="calcRow(this)">
+                            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+                        </select>
+                    </td>
+                    <td class="pre-rmn text-center align-middle font-black text-xl">-</td>
+                    <td><textarea class="table-input" placeholder="Gunakan Hierarki Kawalan (Eliminasi -> PPE)"></textarea></td>
+                    <td><input type="text" class="table-input" placeholder="Nama PIC"></td>
+                    <td><input type="date" class="table-input"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-6 flex justify-between items-center no-print">
+        <p class="text-xs text-slate-500 font-medium">Nota: Skor RMN 1-4 (Rendah), 5-12 (Sederhana), 15-25 (Tinggi)</p>
+        <button onclick="addMainRow()" class="bg-slate-800 hover:bg-slate-900 text-white px-6 py-2 rounded-lg text-sm font-bold shadow-lg flex items-center gap-2 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+            Tambah Aktiviti Baru
+        </button>
+    </div>
+</div>
+
+<script>
+    // --- INTEGRASI EMAILJS ---
+    (function() {
+        // Gantikan dengan PUBLIC KEY anda dari Dashboard EmailJS
+        emailjs.init("YOUR_PUBLIC_KEY"); 
+    })();
+
+    function sendEmail() {
+        const userEmail = prompt("Sila masukkan emel penerima (contoh: penyelia@syarikat.com):");
+        if (!userEmail) return;
+
+        const btn = document.getElementById('btn-email');
+        btn.innerText = "Menghantar...";
+        btn.disabled = true;
+
+        const templateParams = {
+            to_email: userEmail,
+            from_name: "Sistem HIRAC JKKP Kedah",
+            company: document.getElementById('company').value || "Tidak Dinyatakan",
+            ref_no: document.getElementById('ref_no').value,
+            date: document.getElementById('date').value,
+            message: `Borang HIRAC untuk proses ${document.getElementById('process').value} telah dijana secara digital.`
+        };
+
+        // Gantikan YOUR_SERVICE_ID dan YOUR_TEMPLATE_ID
+        emailjs.send('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', templateParams)
+            .then(() => {
+                alert('Berjaya! Ringkasan borang telah dihantar ke ' + userEmail);
+                btn.innerText = "Hantar ke Emel";
+                btn.disabled = false;
+            }, (error) => {
+                alert('Gagal menghantar: ' + JSON.stringify(error));
+                btn.innerText = "Hantar ke Emel";
+                btn.disabled = false;
+            });
+    }
+
+    // --- LOGIK PENGIRAAN ---
+    function getRiskClass(rmn) {
+        if (rmn >= 15) return 'rmn-high';
+        if (rmn >= 5) return 'rmn-medium';
+        return 'rmn-low';
+    }
+
+    function calcRow(el) {
+        const tr = el.closest('tr');
+        const L = parseInt(tr.querySelector('.pre-l').value) || 0;
+        const S = parseInt(tr.querySelector('.pre-s').value) || 0;
+        const rmnCell = tr.querySelector('.pre-rmn');
+        const rmn = L * S;
+        
+        if (rmn > 0) {
+            rmnCell.textContent = rmn;
+            rmnCell.className = `pre-rmn text-center align-middle font-black text-xl ${getRiskClass(rmn)}`;
+        }
+    }
+
+    function addMainRow() {
+        const tbody = document.getElementById('tableBody');
+        const count = tbody.querySelectorAll('.main-row').length + 1;
+        const row = document.createElement('tr');
+        row.className = 'main-row hover:bg-slate-50 transition-colors';
+        row.innerHTML = `
+            <td class="text-center font-bold row-num py-4">${count}</td>
+            <td><textarea class="table-input"></textarea></td>
+            <td><textarea class="table-input"></textarea></td>
+            <td>
+                <select class="table-input text-xs font-semibold">
+                    <option>Fizikal</option><option>Kimia</option><option>Biologikal</option>
+                    <option>Ergonomik</option><option>Psikososial</option><option>Mekanikal</option>
+                </select>
+            </td>
+            <td><select class="table-input text-center pre-l font-bold" onchange="calcRow(this)"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></td>
+            <td><select class="table-input text-center pre-s font-bold" onchange="calcRow(this)"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></td>
+            <td class="pre-rmn text-center align-middle font-black text-xl">-</td>
+            <td><textarea class="table-input"></textarea></td>
+            <td><input type="text" class="table-input"></td>
+            <td><input type="date" class="table-input"></td>
+        `;
+        tbody.appendChild(row);
+        calcRow(row.querySelector('.pre-l'));
+    }
+
+    function addTeamMember() {
+        const container = document.getElementById('teamMembersContainer');
+        const input = document.createElement('input');
+        input.type = "text";
+        input.className = "border-b border-slate-200 w-full py-1 mt-1";
+        input.placeholder = "Nama Ahli Tambahan";
+        container.appendChild(input);
+    }
+
+    function clearForm() {
+        if(confirm("Padam semua input dan reset borang?")) location.reload();
+    }
+
+    // Set Tarikh Hari Ini
+    document.getElementById('date').valueAsDate = new Date();
+</script>
+</body>
+</html>
